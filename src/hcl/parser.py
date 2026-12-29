@@ -1,7 +1,7 @@
 from os.path import abspath, dirname, exists, join
 import sys
 
-from .lexer import Lexer
+from .lexer import Lexer, _find_column
 from .ply import yacc
 
 import inspect
@@ -624,7 +624,7 @@ class HclParser(object):
         if p is not None:
             msg = "Line %d, column %d: unexpected %s%s" % (
                 p.lineno,
-                p.lexpos,
+                _find_column(p.lexer.lexdata, p),
                 p.type,
                 expected,
             )
@@ -639,6 +639,6 @@ class HclParser(object):
         )
 
     def parse(self, s, export_comments=None):
-        return self.yacc.parse(
-            s, lexer=Lexer(export_comments=export_comments), debug=DEBUG
-        )
+        # Pass the underlying lexer so even tokens without callbacks expose lexdata.
+        lexer = Lexer(export_comments=export_comments)
+        return self.yacc.parse(s, lexer=lexer.lex, debug=DEBUG)
