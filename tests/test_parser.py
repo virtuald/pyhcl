@@ -99,3 +99,17 @@ def test_parser_str(hcl_fname, invalid, export_comments):
         else:
             with pytest.raises(ValueError):
                 hcl.loads(input, export_comments)
+
+
+@pytest.mark.parametrize(
+    "source, expected",
+    [
+        ("a = 1\nb = ]", "Line 2, column 4: unexpected RIGHTBRACKET"),
+        (b"a = 1\r\nb = ,", "Line 2, column 4: unexpected COMMA"),
+        ("a = 1\n]", "Line 2, column 0: unexpected RIGHTBRACKET"),
+    ],
+)
+def test_parser_error_column(source, expected):
+    with pytest.raises(ValueError) as exc:
+        hcl.loads(source)
+    assert str(exc.value).startswith(expected)
