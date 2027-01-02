@@ -173,12 +173,9 @@ class Lexer(object):
         t.lexer.begin('string')
 
     def t_string_escapedchar(self, t):
-        # If a quote or backslash is escaped, build up the string by ignoring
-        # the escape character. Should this be done for other characters?
-        r'(?<=\\)(\"|\\)'
-        t.lexer.string_value += (
-            t.lexer.lexdata[t.lexer.rel_pos : t.lexer.lexpos - 2] + t.value
-        )
+        # Consume both characters so an escaped backslash cannot escape the next quote.
+        r'\\["\\]'
+        t.lexer.string_value += t.lexer.lexdata[t.lexer.rel_pos:t.lexpos] + t.value[1]
         t.lexer.rel_pos = t.lexer.lexpos
         pass
 
