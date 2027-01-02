@@ -48,6 +48,20 @@ FIXTURES = [
 
 
 
+@pytest.mark.parametrize("source,expected", [
+    (r'"hello\\"', 'hello\\'),
+    (r'"hello\\\\"', 'hello\\\\'),
+    (r'"hello\\\"world"', r'hello\"world'),
+])
+def test_backslashes_before_quote(source, expected):
+    assert hcl.loads('foo = %s\nbar = 1' % source) == {'foo': expected, 'bar': 1}
+
+
+def test_unclosed_string_after_escaped_quote():
+    with pytest.raises(ValueError, match="EOF before closing string quote"):
+        hcl.loads(r'foo = "hello\"')
+
+
 @pytest.mark.parametrize("hcl_fname,json_fname,struct", FIXTURES)
 def test_decoder(hcl_fname, json_fname, struct):
 
